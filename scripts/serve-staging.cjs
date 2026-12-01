@@ -18,6 +18,7 @@ const FRONTEND_FILES = new Map([
   ["/js/supabase-config.staging.local.js", "js/supabase-config.staging.local.js"],
   ["/js/core.js", "js/core.js"],
   ["/js/auth.js", "js/auth.js"],
+  ["/js/product-selection.js", "js/product-selection.js"],
   ["/js/catalog.js", "js/catalog.js"],
   ["/js/approval-audit.js", "js/approval-audit.js"],
   ["/js/projects.js", "js/projects.js"],
@@ -25,6 +26,7 @@ const FRONTEND_FILES = new Map([
   ["/js/quotes.js", "js/quotes.js"],
   ["/js/shift-reports.js", "js/shift-reports.js"],
   ["/js/inventory.js", "js/inventory.js"],
+  ["/js/repair-tracking.js", "js/repair-tracking.js"],
   ["/js/navigation.js", "js/navigation.js"],
 ]);
 

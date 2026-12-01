@@ -14,13 +14,15 @@ test("Staging server serves the Staging config and blocks LIVE config and sensit
 
   const address = server.address();
   const origin = `http://${HOST}:${address.port}`;
-  const [page, stagingConfig, productionConfig] = await Promise.all([
+  const [page, stagingConfig, productionConfig, repairScript] = await Promise.all([
     fetch(`${origin}/`),
     fetch(`${origin}/js/supabase-config.staging.local.js`),
     fetch(`${origin}/js/supabase-config.production.js`),
+    fetch(`${origin}/js/repair-tracking.js`),
   ]);
   const pageHtml = await page.text();
   const stagingSource = await stagingConfig.text();
+  const repairSource = await repairScript.text();
 
   assert.equal(page.status, 200);
   assert.match(pageHtml, /supabase-config\.staging\.local\.js/);
@@ -28,6 +30,9 @@ test("Staging server serves the Staging config and blocks LIVE config and sensit
   assert.equal(stagingConfig.status, 200);
   assert.match(stagingSource, /projectRef:\s*"bzejwackkozoqqrxfnrz"/);
   assert.equal(productionConfig.status, 404);
+  assert.equal(repairScript.status, 200);
+  assert.match(pageHtml, /js\/repair-tracking\.js/);
+  assert.match(repairSource, /\.from\("device_repairs"\)/);
 
   for (const route of [
     "/.git/config",
