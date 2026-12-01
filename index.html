@@ -120,6 +120,7 @@
           ><button data-group="sales" data-default="quotes">Projects &amp; Sales</button
           ><button data-group="catalog" data-default="products">Products &amp; Inventory</button
           ><button data-tab="customers" data-group="customers">Customers</button
+          ><button data-tab="repairs" data-group="repairs">Repair Tracking</button
           ><button data-tab="shiftReports" data-group="shiftReports">Shift Reports</button
           ><button data-tab="settings" data-group="settings">Settings</button></nav
         >
@@ -144,6 +145,109 @@
               ><button data-goto="quotes">Estimates</button
               ><button data-goto="inventory">Inventory</button
               ><button data-goto="shiftReports">Shift Reports</button></div></div
+        ></section>
+        <section id="repairs" class="hidden"
+          ><div class="panel"
+            ><div class="repair-heading"
+              ><div><h2>Repair Tracking</h2
+                ><p class="muted">Track each repair event independently of Inventory.</p></div
+              ><button id="refreshRepairs" type="button">Refresh repairs</button></div
+            ><div class="repair-metrics"
+              ><div><small>Repairs in range</small><div class="stat" id="repairTotal">—</div></div
+              ><div><small>Outstanding</small><div class="stat" id="repairOutstanding">—</div></div
+              ><div><small>Completed</small><div class="stat" id="repairCompleted">—</div></div
+              ><div><small>Repair costs</small><div class="stat" id="repairCosts">—</div></div
+              ><div><small>Avg. turnaround</small><div class="stat" id="repairTurnaround">—</div></div></div
+            ><div class="repair-reporting"
+              ><div><h3>Annual repair counts</h3
+                ><p class="muted">Counts use date sent; VFDs are identified by device category.</p
+                ><div class="scroll"><table
+                  ><thead><tr><th>Year</th><th>Total repairs</th><th>VFD repairs</th></tr></thead
+                  ><tbody id="repairAnnualRows"></tbody></table></div
+                ><h3>Repairs by device category</h3
+                ><div class="scroll"><table
+                  ><thead><tr><th>Category</th><th>Repairs</th></tr></thead
+                  ><tbody id="repairCategoryRows"></tbody></table></div
+                ><h3>Repairs by manufacturer</h3
+                ><div class="scroll"><table
+                  ><thead><tr><th>Manufacturer</th><th>Repairs</th></tr></thead
+                  ><tbody id="repairManufacturerRows"></tbody></table></div></div
+              ><div><h3>Register a device sent for repair</h3
+                ><form id="repairForm"
+                  ><div class="repair-form-grid"
+                    ><div class="repair-wide repair-product-picker"><label for="repairProductSearch">Product (optional)</label
+                      ><div class="suggestion-field"
+                        ><input id="repairProductSearch" type="search" autocomplete="off" role="combobox" aria-controls="repairProductResults" aria-expanded="false" placeholder="Search part number, description, manufacturer…" />
+                        <div id="repairProductResults" class="suggestion-menu hidden" role="listbox"></div></div
+                      ><small id="repairProductSelected" class="muted" aria-live="polite"></small></div
+                    ><div><label for="repairCategory">Device category *</label
+                      ><input id="repairCategory" maxlength="120" required /></div
+                    ><div><label for="repairManufacturer">Manufacturer *</label
+                      ><input id="repairManufacturer" maxlength="160" required /></div
+                    ><div><label for="repairModel">Part / model number *</label
+                      ><input id="repairModel" maxlength="160" required /></div
+                    ><div><label for="repairSerial">Serial number</label
+                      ><input id="repairSerial" maxlength="160" /></div
+                    ><div><label for="repairMachine">Machine / production line</label
+                      ><input id="repairMachine" maxlength="200" /></div
+                    ><div><label for="repairCompany">Repair company</label
+                      ><input id="repairCompany" maxlength="200" /></div
+                    ><div><label for="repairDateSent">Date sent *</label
+                      ><input id="repairDateSent" type="date" required /></div
+                    ><div><label for="repairDateReceived">Date received</label
+                      ><input id="repairDateReceived" type="date" /></div
+                    ><div><label for="repairCost">Repair cost</label
+                      ><input id="repairCost" type="number" min="0" step="0.01" /></div
+                    ><div><label for="repairStatus">Status</label
+                      ><select id="repairStatus"
+                        ><option value="sent">Sent</option
+                        ><option value="in_repair">In repair</option
+                        ><option value="received">Received</option
+                        ><option value="returned_unrepaired">Returned unrepaired</option
+                        ><option value="beyond_repair">Beyond repair</option
+                        ><option value="cancelled">Cancelled</option></select></div
+                    ><div class="repair-wide"><label for="repairFailure">Failure description</label
+                      ><textarea id="repairFailure" rows="2"></textarea></div
+                    ><div class="repair-wide"><label for="repairNotes">Notes</label
+                      ><textarea id="repairNotes" rows="2"></textarea></div></div
+                  ><div class="actions"
+                    ><button id="saveRepair" class="primary" type="submit">Register repair</button
+                    ><button id="cancelRepairEdit" type="button" class="hidden">Cancel edit</button></div
+                  ><small id="repairFormHelp" class="muted" role="status"></small></form
+                ><div id="repairProductPanel" class="repair-product-panel hidden" role="group" aria-labelledby="newProductTitle"
+                  ><h4 id="newProductTitle">Add new product</h4
+                  ><div class="repair-form-grid"
+                    ><div><label for="newProductPart">Part / model number *</label
+                      ><input id="newProductPart" maxlength="160" autocomplete="off" /></div
+                    ><div><label for="newProductCategory">Category *</label
+                      ><input id="newProductCategory" maxlength="120" list="newProductCategoryList" autocomplete="off" /><datalist id="newProductCategoryList"></datalist></div
+                    ><div><label for="newProductSubcategory">Subcategory</label
+                      ><input id="newProductSubcategory" maxlength="120" autocomplete="off" /></div
+                    ><div><label for="newProductManufacturer">Manufacturer</label
+                      ><input id="newProductManufacturer" maxlength="160" autocomplete="off" /></div
+                    ><div class="repair-wide"><label for="newProductDescription">Description *</label
+                      ><input id="newProductDescription" maxlength="500" autocomplete="off" /></div></div
+                  ><div class="actions"
+                    ><button type="button" id="newProductSave" class="primary">Save product</button
+                    ><button type="button" id="newProductCancel">Cancel</button></div
+                  ><small id="newProductHelp" class="muted" role="status">Purchase price is not collected here. It stays at the 0.00 placeholder and                   does not create inventory or stock movements.</small></div></div></div
+          ><div class="panel"
+            ><h3>Repair records</h3
+            ><div class="inventory-controls repair-filters"
+              ><div><label for="repairSearch">Search repairs</label
+                ><input id="repairSearch" type="search" placeholder="Device, serial, manufacturer, status…" /></div
+              ><div><label for="repairFrom">Date sent from</label
+                ><input id="repairFrom" type="date" /></div
+              ><div><label for="repairThrough">Date sent through</label
+                ><input id="repairThrough" type="date" /></div
+              ><div class="actions"><button id="clearRepairFilters" type="button">Clear filters</button></div></div
+            ><small id="repairShownCount" class="muted" aria-live="polite"></small
+            ><div class="scroll"><table class="repair-record-table"
+              ><thead><tr
+                ><th>Repair #</th><th>Date sent</th><th>Device</th><th>Manufacturer / model</th
+                ><th>Serial</th><th>Status</th><th>Date received</th><th>Cost</th
+                ><th>Turnaround</th><th>Action</th></tr></thead
+              ><tbody id="repairRows"></tbody></table></div></div
         ></section>
         <section id="quotes" class="hidden"
           ><div class="panel"
@@ -176,8 +280,19 @@
                 ><label>Subcategory</label
                 ><select id="sub"></select></div
               ><div
-                ><label>Product</label
-                ><select id="pickProduct"></select></div></div
+                ><label for="quoteProductSearch">Product</label
+                ><div class="product-picker"
+                  ><input
+                    id="quoteProductSearch"
+                    type="search"
+                    role="combobox"
+                    aria-controls="quoteProductResults"
+                    aria-expanded="false"
+                    placeholder="Search part, description, manufacturer, supplier, category, subcategory…"
+                    autocomplete="off" />
+                  <div id="quoteProductResults" class="suggestion-menu hidden" role="listbox"></div>
+                  <div id="quoteProductDetails" class="product-selection-details hidden" aria-live="polite"></div>
+                  <select id="pickProduct" class="product-selection-source" aria-hidden="true" tabindex="-1"></select></div></div
             ><div class="actions"
               ><input
                 id="pickQty"
@@ -323,7 +438,18 @@
                       ><select id="projectSubcategory"></select></div
                     ><div
                       ><label for="projectProduct">Product</label
-                      ><select id="projectProduct"></select></div></div
+                      ><div class="product-picker"
+                        ><input
+                      id="projectProductSearch"
+                      type="search"
+                      role="combobox"
+                      aria-controls="projectProductResults"
+                      aria-expanded="false"
+                      placeholder="Search part, description, manufacturer, supplier, category, subcategory…"
+                      autocomplete="off" />
+                      <div id="projectProductResults" class="suggestion-menu hidden" role="listbox"></div>
+                      <div id="projectProductDetails" class="product-selection-details hidden" aria-live="polite"></div>
+                      <select id="projectProduct" class="product-selection-source" aria-hidden="true" tabindex="-1"></select></div></div></div
                   ><div class="actions"
                     ><input id="projectProductQty" type="number" min="1" step="1" value="1" style="max-width: 95px" />
                     <button id="addProjectProduct">Add product</button></div
@@ -367,6 +493,8 @@
             ><h2>Create shift report</h2
             ><p class="muted"
               >List each task and the products used. Inventory is deducted only when you submit the report.</p
+            ><p id="shiftLegacyInventoryHelp" class="muted hidden"
+              >Submitting deducts legacy inventory only. New and refurbished condition stock cannot be used by shift reports.</p
             ><div class="grid"
               ><div
                 ><label for="shiftReportDate">Report date</label
@@ -441,6 +569,7 @@
                 <button type="button" class="suggestion-toggle" aria-label="Show subcategory suggestions" aria-expanded="false"><span></span></button>
                 <div id="productSubcategories" class="suggestion-menu hidden" role="listbox"></div></div></div
               ><div><label>Description</label><input id="prodDescription" /></div
+              ><div><label>Manufacturer</label><input id="prodManufacturer" maxlength="160" /></div
               ><div><label>Supplier</label><div class="suggestion-field"
                 ><input id="prodSupplier" autocomplete="off" aria-controls="productSuppliers" aria-expanded="false" />
                 <button type="button" class="suggestion-toggle" aria-label="Show supplier suggestions" aria-expanded="false"><span></span></button>
@@ -455,7 +584,7 @@
               ><table
                 ><thead
                   ><tr
-                    ><th>Part</th><th>Category</th><th>Description</th><th>Supplier</th
+                    ><th>Part</th><th>Category</th><th>Description</th><th>Manufacturer</th><th>Supplier</th
                     ><th>Price</th><th>Action</th></tr
                   ></thead
                 ><tbody id="productRows"></tbody></table></div></div
@@ -484,7 +613,9 @@
         ></section>
         <section id="inventory" class="hidden"
           ><div class="panel"
-            ><h2>Inventory overview</h2
+            ><h2 id="legacyInventoryHeading">Inventory overview</h2
+            ><p id="legacyInventoryHelp" class="muted hidden">Legacy quantities are separate from condition stock. Shift reports issue legacy stock only. Legacy value is unavailable when costs are unknown or balances do not reconcile.</p
+            ><p id="legacyInventoryWarning" class="muted hidden" role="status"></p
             ><div class="grid"
               ><div
                 ><small>Stock value (weighted average)</small
@@ -516,7 +647,7 @@
                     ><th>Reorder level</th><th>Status</th><th></th></tr></thead
                 ><tbody id="stockRows"></tbody></table></div></div
           ><div class="panel"
-            ><h2>Record movement</h2
+            ><h2 id="legacyMovementHeading">Record movement</h2
             ><div class="grid"
               ><div
                 ><label>Product</label
@@ -539,10 +670,40 @@
             ><div class="actions"
               ><button class="primary" id="recordStock">Record transaction</button></div
             ></div
+          ><div class="panel hidden" id="conditionInventoryPanel"
+            ><h2>Condition inventory</h2
+            ><p class="muted">New and refurbished stock is separate from legacy inventory and is not available to shift reports. Inspection-hold balances are shown for visibility only. Stock and history are loaded separately and may change while viewing.</p
+            ><p id="conditionInventoryError" class="muted" role="status"></p
+            ><div class="scroll"
+              ><table
+                ><thead><tr
+                  ><th>Part</th><th>Condition</th><th>On hand</th><th>Avg. cost</th><th>Cost status</th><th>Value</th
+                ></tr></thead
+                ><tbody id="conditionStockRows"></tbody></table></div
+            ><p id="conditionStockTotals" class="muted"></p
+            ><h2>Receive or issue condition stock</h2
+            ><p class="muted">An owner or admin must classify each product before bulk stock can be moved, including legacy and shift-report stock. Serialized products cannot use bulk operations.</p
+            ><div class="grid"
+              ><div><label for="conditionProduct">Product</label><select id="conditionProduct"></select></div
+              ><div><label for="conditionType">Type</label><select id="conditionType"
+                ><option value="receive">Received</option><option value="issue">Issued / Used</option></select></div
+              ><div><label for="stockCondition">Condition</label><select id="stockCondition"
+                ><option value="new">New</option><option value="refurbished">Refurbished</option></select></div
+              ><div><label for="conditionQty">Quantity</label><input id="conditionQty" type="number" min="1" step="1" value="1" /></div
+              ><div><label for="conditionCost">Verified receipt cost per unit ($)</label><input id="conditionCost" type="number" min="0" step=".01" /></div
+              ><div><label for="conditionRef">Reference</label><input id="conditionRef" /></div
+              ><div><label for="conditionNote">Notes</label><input id="conditionNote" /></div></div
+            ><p id="conditionTrackingStatus" class="muted" role="status"></p
+            ><div class="actions"><button class="primary" id="recordConditionStock">Record condition transaction</button></div
+            ><div class="grid"
+              ><div><label for="conditionTrackingMode">Product tracking classification</label><select id="conditionTrackingMode"
+                ><option value="">Select verified tracking mode</option><option value="bulk">Bulk</option><option value="serialized">Serialized</option></select></div></div
+            ><div class="actions"><button id="saveConditionTracking">Classify selected product (owner/admin)</button></div
+            ></div
         ></section>
         <section id="movements" class="hidden"
           ><div class="panel"
-            ><h2>Recent inventory movements</h2
+            ><h2 id="legacyHistoryHeading">Recent inventory movements</h2
             ><p class="muted"
               >Archiving hides a transaction from the active history without changing stock
               quantities. Admins can restore archived records.</p
@@ -570,6 +731,12 @@
                     ><th>Reference</th><th>By (employee)</th><th>Status</th><th>Action</th></tr
                   ></thead
                 ><tbody id="movementRows"></tbody></table></div></div
+          ><div class="panel hidden" id="conditionMovementPanel"
+            ><h2>Recent condition movements</h2
+            ><p class="muted">Latest 100 condition ledger entries, excluding legacy entries shown above. Condition history cannot be archived here.</p
+            ><div class="scroll"><table><thead><tr
+              ><th>Date</th><th>Part</th><th>Condition</th><th>Type</th><th>Change</th><th>Balance</th><th>Cost status</th><th>Reference</th><th>By</th
+            ></tr></thead><tbody id="conditionMovementRows"></tbody></table></div></div
         ></section>
         <section id="settings" class="hidden"
           ><nav class="tabs sub-nav" data-settings-nav aria-label="Settings sections"
@@ -767,6 +934,7 @@
 <script defer src="./js/supabase-config.production.js"></script>
     <script defer src="./js/core.js"></script>
     <script defer src="./js/auth.js"></script>
+    <script defer src="./js/product-selection.js"></script>
     <script defer src="./js/catalog.js"></script>
     <script defer src="./js/approval-audit.js"></script>
     <script defer src="./js/projects.js"></script>
@@ -774,6 +942,7 @@
     <script defer src="./js/quotes.js"></script>
     <script defer src="./js/shift-reports.js"></script>
     <script defer src="./js/inventory.js"></script>
+    <script defer src="./js/repair-tracking.js"></script>
     <script defer src="./js/navigation.js"></script></body
   ></html
 >

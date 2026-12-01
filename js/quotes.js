@@ -50,7 +50,7 @@
         const status = saved ? EstimateLogic.effectiveStatus(saved, todayISO()) : "Draft";
         $("quoteStatus").value = status;
         editorFields.forEach((id) => ($(id).disabled = locked));
-        ["addLine", "saveDraft", "saveQuote", "pickQty", "cat", "sub", "pickProduct"].forEach(
+        ["addLine", "saveDraft", "saveQuote", "pickQty", "cat", "sub", "pickProduct", "quoteProductSearch"].forEach(
           (id) => $(id) && ($(id).disabled = locked),
         );
         $("lineRows")
@@ -161,6 +161,9 @@
         $("quoteProjectName").value = "";
         $("quoteNotes").value = "";
         $("quoteCustomer").value = "";
+        $("quoteProductSearch").value = "";
+        $("pickProduct").value = "";
+        $("quoteProductSearch").dispatchEvent(new Event("input"));
         applyQuoteDefaults();
         renderQuoteMeta();
         markQuoteClean();

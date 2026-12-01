@@ -7,6 +7,7 @@ const NAV_SECTIONS = [
   "inventory",
   "movements",
   "customers",
+  "repairs",
   "shiftReports",
   "settings",
 ];
@@ -18,6 +19,7 @@ const NAV_GROUP = {
   inventory: "catalog",
   movements: "catalog",
   customers: "customers",
+  repairs: "repairs",
   shiftReports: "shiftReports",
   settings: "settings",
 };

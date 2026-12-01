@@ -46,6 +46,9 @@
         configError("Supabase client library is unavailable. App initialization stopped.");
       const SUPABASE_URL = SUPABASE_CONFIG.url;
       const SUPABASE_PUBLISHABLE_KEY = SUPABASE_CONFIG.publishableKey;
+      const inventory2Enabled =
+        SUPABASE_CONFIG.environment === "staging" &&
+        SUPABASE_CONFIG.projectRef === "bzejwackkozoqqrxfnrz";
       const esc = (s) =>
         String(s ?? "").replace(
           /[&<>"']/g,
@@ -78,6 +81,10 @@
         projects = [],
         inventory = [],
         movements = [],
+        conditionBalances = null,
+        conditionMovements = null,
+        productTracking = null,
+        conditionInventoryError = "",
         movementActors = {},
         team = [],
         lines = [],
@@ -109,16 +116,60 @@
           console.error(e);
         }
       };
+      async function loadInventoryPages(queryPage) {
+        const rows = [];
+        const pageSize = 100;
+        let total;
+        do {
+          const result = await queryPage(rows.length, rows.length + pageSize - 1);
+          const page = checked(result);
+          if (!Array.isArray(page) || !Number.isInteger(result.count))
+            throw Error("Inventory row count is unavailable");
+          if (total !== undefined && result.count !== total)
+            throw Error("Inventory changed while loading; refresh and try again");
+          total = result.count;
+          if (!page.length && rows.length < total)
+            throw Error("Inventory could not be loaded completely");
+          rows.push(...page);
+        } while (rows.length < total);
+        return rows;
+      }
+      async function loadConditionInventory() {
+        const tracking = await loadInventoryPages((from, to) => db
+          .from("inventory_product_tracking")
+          .select("product_id,tracking_mode", { count: "exact" })
+          .order("product_id")
+          .range(from, to));
+        const balances = await loadInventoryPages((from, to) => db
+            .from("inventory_condition_balances")
+            .select("product_id,condition,qty,avg_cost,cost_status,products(part,description,active)", { count: "exact" })
+            .order("product_id")
+            .order("condition")
+            .range(from, to));
+        const history = checked(await db
+          .from("inventory_condition_movements")
+          .select("created_at,product_id,condition,movement_type,delta,qty_after,cost_status,reference,actor,products(part)")
+          .neq("condition", "legacy_unclassified")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .limit(100));
+        if (!Array.isArray(history)) throw Error("Condition movement history is unavailable");
+        return { balances, history, tracking };
+      }
       async function refresh() {
         // Persists server-verified Sent/Expired transitions; older databases lack the RPC.
         const syncResult = await db.rpc("sync_estimate_statuses");
         if (syncResult.error) console.warn("Estimate status sync unavailable:", syncResult.error.message);
         [products, customers, quotes, projects, inventory, movements] = await Promise.all([
-          db.from("products").select("*").eq("active", true).order("part").then(checked),
+          inventory2Enabled
+            ? loadInventoryPages((from, to) => db.from("products").select("*", { count: "exact" }).eq("active", true).order("part").order("id").range(from, to))
+            : db.from("products").select("*").eq("active", true).order("part").then(checked),
           db.from("customers").select("*").order("name").then(checked),
           db.from("quotes").select("*").order("created_at", { ascending: false }).then(checked),
           db.from("projects").select("*").order("name").then(checked),
-          db.from("inventory").select("*").then(checked),
+          inventory2Enabled
+            ? loadInventoryPages((from, to) => db.from("inventory").select("*", { count: "exact" }).order("product_id").range(from, to))
+            : db.from("inventory").select("*").then(checked),
           db
             .from("stock_movements")
             .select("*")
@@ -126,6 +177,21 @@
             .limit(100)
             .then(checked),
         ]);
+        if (inventory2Enabled) {
+          conditionBalances = null;
+          conditionMovements = null;
+          productTracking = null;
+          conditionInventoryError = "";
+          try {
+            const result = await loadConditionInventory();
+            conditionBalances = result.balances;
+            conditionMovements = result.history;
+            productTracking = result.tracking;
+          } catch (error) {
+            conditionInventoryError = error.message || String(error);
+            console.error("Condition inventory unavailable:", error);
+          }
+        }
         const actorsResult = await db.rpc("inventory_movement_actor_names");
         if (actorsResult.error) {
           console.warn("Movement names unavailable:", actorsResult.error.message);

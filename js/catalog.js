@@ -102,17 +102,25 @@
       function renderProducts() {
         const t = $("productSearch").value.toLowerCase();
         productSuggestions("productCategories", products.map((p) => p.category));
-        productSuggestions("productSubcategories", products.map((p) => p.subcategory));
+        productSuggestions(
+          "productSubcategories",
+          products
+            .filter((p) => !$("prodCategory").value.trim() || p.category === $("prodCategory").value.trim())
+            .map((p) => p.subcategory),
+        );
         productSuggestions("productSuppliers", products.map((p) => p.supplier));
-        $("productRows").innerHTML = products
-          .filter((p) => (p.part + p.description + p.category).toLowerCase().includes(t))
+        $("productRows").innerHTML = ProductSelection.searchProducts(products, t)
           .map(
             (p) =>
-              `<tr><td>${esc(p.part)}</td><td>${esc(p.category)} / ${esc(p.subcategory)}</td><td>${esc(p.description)}</td><td>${esc(p.supplier)}</td><td>${money(p.price)}</td><td>${isAdminRole(profile.role) ? `<button data-edit-product="${p.id}">Edit</button> <button data-delete-product="${p.id}" class="danger">Archive</button>` : ""}</td></tr>`,
+              `<tr><td>${esc(p.part)}</td><td>${esc(p.category)} / ${esc(p.subcategory)}</td><td>${esc(p.description)}</td><td>${esc(p.manufacturer)}</td><td>${esc(p.supplier)}</td><td>${money(p.price)}</td><td>${isAdminRole(profile.role) ? `<button data-edit-product="${p.id}">Edit</button> <button data-delete-product="${p.id}" class="danger">Archive</button>` : ""}</td></tr>`,
           )
           .join("");
         options(
           "stockProduct",
+          products.map((p) => ({ value: p.id, label: p.part + " — " + p.description })),
+        );
+        options(
+          "conditionProduct",
           products.map((p) => ({ value: p.id, label: p.part + " — " + p.description })),
         );
         const cats = [...new Set(products.map((p) => p.category))].sort();
@@ -123,41 +131,61 @@
         renderSubs();
       }
       function renderSubs() {
-        const subs = [
-          ...new Set(
-            products.filter((p) => p.category === $("cat").value).map((p) => p.subcategory),
-          ),
-        ].sort();
+        const subs = ProductSelection.subcategories(products, $("cat").value);
         options(
           "sub",
           subs.map((x) => ({ value: x, label: x })),
         );
         renderPicks();
       }
+      let quoteProductPicker = null;
       function renderPicks() {
         options(
           "pickProduct",
-          products
-            .filter((p) => p.category === $("cat").value && p.subcategory === $("sub").value)
+          ProductSelection.filterProducts(products, {
+            query: $("quoteProductSearch").value,
+            category: $("cat").value,
+            subcategory: $("sub").value,
+          })
             .map((p) => ({ value: p.id, label: p.part + " — " + p.description })),
         );
+        quoteProductPicker?.refresh();
       }
-      $("cat").onchange = renderSubs;
-      $("sub").onchange = renderPicks;
+      $("cat").onchange = () => {
+        quoteProductPicker?.clear();
+        renderSubs();
+      };
+      $("sub").onchange = () => {
+        quoteProductPicker?.clear();
+        renderPicks();
+      };
       $("productSearch").oninput = renderProducts;
+      $("prodCategory").addEventListener("input", renderProducts);
+      quoteProductPicker = ProductSelection.createPicker({
+        inputId: "quoteProductSearch",
+        resultsId: "quoteProductResults",
+        detailsId: "quoteProductDetails",
+        getProducts: () =>
+          ProductSelection.filterProducts(products, {
+            category: $("cat").value,
+            subcategory: $("sub").value,
+          }),
+        onSelect: (product) => ($("pickProduct").value = product?.id || ""),
+      });
       $("productRows").onclick = (e) => {
         const id = e.target.dataset.editProduct || e.target.dataset.deleteProduct;
         if (!id) return;
         const p = products.find((x) => x.id === id);
         if (e.target.dataset.editProduct) {
           editProduct = id;
-          ["Part", "Category", "Sub", "Description", "Supplier", "Price"].forEach(
+          ["Part", "Category", "Sub", "Description", "Manufacturer", "Supplier", "Price"].forEach(
             (field, i) =>
               ($("prod" + field).value = [
                 p.part,
                 p.category,
                 p.subcategory,
                 p.description,
+                p.manufacturer,
                 p.supplier,
                 p.price,
               ][i]),
@@ -172,7 +200,7 @@
       };
       $("resetProduct").onclick = () => {
         editProduct = null;
-        ["Part", "Category", "Sub", "Description", "Supplier", "Price"].forEach(
+        ["Part", "Category", "Sub", "Description", "Manufacturer", "Supplier", "Price"].forEach(
           (f) => ($("prod" + f).value = ""),
         );
       };
@@ -184,6 +212,7 @@
             category: $("prodCategory").value.trim(),
             subcategory: $("prodSub").value.trim(),
             description: $("prodDescription").value.trim(),
+            manufacturer: $("prodManufacturer").value.trim() || null,
             supplier: $("prodSupplier").value.trim(),
             price: Number($("prodPrice").value),
           };

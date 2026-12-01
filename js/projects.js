@@ -1,7 +1,7 @@
       let projectDraftLines = [];
 
       function renderProjects() {
-        const categories = [...new Set(products.map((product) => product.category).filter(Boolean))];
+        const categories = ProductSelection.categories(products);
         options(
           "projectCategory",
           categories.map((category) => ({ value: category, label: category })),
@@ -29,13 +29,9 @@
       }
 
       function renderProjectSubcategories() {
-        const categories = products
-          .filter((product) => product.category === $("projectCategory").value)
-          .map((product) => product.subcategory)
-          .filter(Boolean);
         options(
           "projectSubcategory",
-          [...new Set(categories)].map((subcategory) => ({
+          ProductSelection.subcategories(products, $("projectCategory").value).map((subcategory) => ({
             value: subcategory,
             label: subcategory,
           })),
@@ -46,17 +42,17 @@
       function renderProjectProducts() {
         options(
           "projectProduct",
-          products
-            .filter(
-              (product) =>
-                product.category === $("projectCategory").value &&
-                product.subcategory === $("projectSubcategory").value,
-            )
+          ProductSelection.filterProducts(products, {
+            query: $("projectProductSearch").value,
+            category: $("projectCategory").value,
+            subcategory: $("projectSubcategory").value,
+          })
             .map((product) => ({
               value: product.id,
               label: `${product.part} — ${product.description}`,
             })),
         );
+        projectProductPicker?.refresh();
       }
 
       function renderProjectDraft() {
@@ -93,8 +89,26 @@
         );
       }
 
-      $("projectCategory").onchange = renderProjectSubcategories;
-      $("projectSubcategory").onchange = renderProjectProducts;
+      let projectProductPicker = null;
+      $("projectCategory").onchange = () => {
+        projectProductPicker?.clear();
+        renderProjectSubcategories();
+      };
+      $("projectSubcategory").onchange = () => {
+        projectProductPicker?.clear();
+        renderProjectProducts();
+      };
+      projectProductPicker = ProductSelection.createPicker({
+        inputId: "projectProductSearch",
+        resultsId: "projectProductResults",
+        detailsId: "projectProductDetails",
+        getProducts: () =>
+          ProductSelection.filterProducts(products, {
+            category: $("projectCategory").value,
+            subcategory: $("projectSubcategory").value,
+          }),
+        onSelect: (product) => ($("projectProduct").value = product?.id || ""),
+      });
       $("addProjectProduct").onclick = () => {
         const product = products.find((entry) => entry.id === $("projectProduct").value);
         const qty = Number($("projectProductQty").value);
@@ -114,6 +128,7 @@
         projectDraftLines = [];
         $("projectName").value = "";
         $("projectProductQty").value = "1";
+        projectProductPicker.clear();
         renderProjectDraft();
       };
       $("saveProject").onclick = () =>

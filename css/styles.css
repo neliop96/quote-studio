@@ -115,6 +115,44 @@
         color: #fff;
         outline: none;
       }
+      .product-picker {
+        position: relative;
+      }
+      .product-selection-source {
+        display: none;
+      }
+      .product-selection-option small {
+        display: block;
+        margin-top: 3px;
+        color: #9aacc4;
+        font-size: 12px;
+      }
+      .product-selection-option:hover small,
+      .product-selection-option:focus small {
+        color: #eaf1fc;
+      }
+      .product-selection-empty {
+        padding: 8px 10px;
+      }
+      .product-selection-details {
+        margin-top: 8px;
+        padding: 10px;
+        border: 1px solid #354861;
+        border-radius: 9px;
+        background: #17263a;
+      }
+      .product-selection-detail-grid {
+        display: grid;
+        gap: 4px 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .product-selection-detail-grid span {
+        overflow-wrap: anywhere;
+      }
+      .product-selection-clear {
+        margin-top: 8px;
+        padding: 5px 9px;
+      }
       label {
         font-size: 12px;
         color: #aebed3;
@@ -347,6 +385,9 @@
         display: none !important;
       }
       @media (max-width: 760px) {
+        .product-selection-detail-grid {
+          grid-template-columns: 1fr;
+        }
         .tabs.main-nav,
         .tabs.sub-nav {
           flex-wrap: nowrap;
@@ -367,6 +408,22 @@
         }
         .inventory-controls > .actions button {
           width: 100%;
+        }
+        .repair-metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .repair-reporting {
+          grid-template-columns: 1fr;
+        }
+        .repair-heading {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .repair-form-grid {
+          grid-template-columns: 1fr;
+        }
+        .repair-wide {
+          grid-column: auto;
         }
       }
       .foot {
@@ -420,6 +477,75 @@
       .status-rejected { background: #6a2a33; border-color: #a24654; }
       .status-expired { background: #5b4a1f; border-color: #8f7630; }
       .status-current { background: #17452f; border-color: #2f8a58; }
+      .repair-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .repair-heading h2,
+      .repair-heading p {
+        margin-top: 0;
+      }
+      .repair-metrics {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        padding: 14px 0;
+      }
+      .repair-metrics > div {
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #2c3d53;
+        border-radius: 10px;
+        background: #0f1b2c;
+      }
+      .repair-metrics .stat {
+        margin-top: 5px;
+        font-size: 20px;
+      }
+      .repair-reporting {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 20px;
+        border-top: 1px solid #29384d;
+        padding-top: 12px;
+      }
+      .repair-reporting h3 {
+        margin-bottom: 6px;
+      }
+      .repair-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .repair-wide {
+        grid-column: 1 / -1;
+      }
+      .repair-product-panel {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid #354861;
+        border-radius: 10px;
+        background: #121f30;
+      }
+      .repair-product-panel h4 {
+        margin: 0 0 8px;
+      }
+      .repair-filters > div {
+        min-width: 170px;
+      }
+      .repair-record-table {
+        min-width: 1050px;
+      }
+      .repair-status {
+        display: inline-block;
+        padding: 3px 8px;
+        border: 1px solid #354861;
+        border-radius: 999px;
+        background: #17263a;
+        white-space: nowrap;
+      }
       .estimate-banner {
         margin-top: 12px;
         padding: 10px 14px;

@@ -210,6 +210,7 @@
       $("myScheduleEndDate").value = localDate(new Date(Date.now() + 14 * 86400000));
       $("scheduleStartDate").value = localDate();
       $("scheduleEndDate").value = localDate(new Date(Date.now() + 14 * 86400000));
+      $("shiftLegacyInventoryHelp").classList.toggle("hidden", !inventory2Enabled);
       renderShiftTaskItems();
       renderShiftReportTasks();
 
@@ -286,14 +287,24 @@
           if (editingShiftReportId !== null && editingShiftReportCreatorId !== user?.id)
             throw Error("Only your own shift reports may be submitted");
           const report = await saveShiftReportDraft();
-          if (!confirm("Submit this shift report and deduct its listed products from inventory?"))
+          if (!confirm(inventory2Enabled
+            ? "Submit this shift report and deduct its listed products from legacy inventory? New and refurbished condition stock will not be used."
+            : "Submit this shift report and deduct its listed products from inventory?"))
             return;
-          checked(await db.rpc("submit_shift_report", { p_report: editingShiftReportId }));
+          try {
+            checked(await db.rpc("submit_shift_report", { p_report: editingShiftReportId }));
+          } catch (error) {
+            throw Error(`Shift report submission not confirmed: ${error.message || String(error)}. Check the report status and stock history before retrying.`);
+          }
           editingShiftReportStatus = "submitted";
           $("shiftReportMonth").value = report.report_date.slice(0, 7);
-          await refresh();
-          await loadShiftReports();
-          await loadShiftAlerts();
+          try {
+            await refresh();
+            await loadShiftReports();
+            await loadShiftAlerts();
+          } catch (error) {
+            throw Error(`Shift report submitted, but refresh failed: ${error.message || String(error)}. Do not resubmit it.`);
+          }
           notify("Shift report submitted and inventory deducted");
           resetShiftReport();
           $("shiftReportDate").value = report.report_date;
