@@ -27,6 +27,7 @@ test("main navigation has the requested order and no Team tab", () => {
     "Projects &amp; Sales",
     "Products &amp; Inventory",
     "Customers",
+    "Repair Tracking",
     "Shift Reports",
     "Settings",
   ]);
@@ -42,6 +43,7 @@ test("grouped sections expose every existing feature", () => {
   for (const tab of ["products", "inventory", "movements"]) {
     assert.match(catalogGroup, new RegExp(`data-tab="${tab}"`));
   }
+  assert.match(html, /data-tab="repairs"/);
   assert.doesNotMatch(html, /Invoices|Project Management/);
 });
 
